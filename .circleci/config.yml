@@ -1,0 +1,40 @@
+version: 2.1
+
+# รันเทสเท่านั้น Buildkite บิลด์และ lint
+# GitHub Actions ดูแล release, ตรวจ dependency และนโยบายของ repo
+functions:
+  setup-rust: github.com/circleci-functions/setup-rust@v0.1.0
+
+jobs:
+  test:
+    parameters:
+      toolchain:
+        type: string
+    docker:
+      - image: cimg/base:stable
+    environment:
+      CARGO_TERM_COLOR: always
+    steps:
+      - checkout
+      - setup-rust:
+          with:
+            toolchain: << parameters.toolchain >>
+            cache-key: << parameters.toolchain >>
+      - run:
+          name: เทสหน่วยและเทสรวม
+          command: circleci testsuite run "cargo tests"
+      - run:
+          name: เทสในเอกสาร
+          command: circleci testsuite run "doc tests"
+      - store_test_results:
+          path: test-results
+
+workflows:
+  test:
+    jobs:
+      - test:
+          name: เทสบน stable
+          toolchain: stable
+      - test:
+          name: เทสบน beta
+          toolchain: beta

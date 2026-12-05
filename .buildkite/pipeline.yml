@@ -1,0 +1,100 @@
+# บิลด์และ lint เท่านั้น แต่ละขั้นรันคำสั่งเดียว
+# CircleCI รันเทส ส่วน GitHub Actions ดูแล release, ตรวจ dependency และนโยบายของ repo
+
+env: &rust-env
+  CARGO_HOME: .cargo-home
+  CARGO_TARGET_DIR: target
+
+steps:
+  - key: build
+    label: ":rust: บิลด์"
+    env: *rust-env
+    command: cargo build --verbose
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+          save: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+          save: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
+
+  - key: fmt
+    label: ":rust: ตรวจรูปแบบโค้ด"
+    command: cargo fmt --all -- --check
+    plugins:
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
+
+  - key: clippy
+    label: ":clippy: ตรวจ lint"
+    depends_on: build
+    env: *rust-env
+    command: cargo clippy --all-targets --all-features -- -D warnings
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
+
+  - key: example-basic
+    label: ":page_facing_up: ตัวอย่าง basic"
+    depends_on: build
+    env: *rust-env
+    command: cargo run --example basic
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
+
+  - key: example-advanced
+    label: ":page_facing_up: ตัวอย่าง advanced"
+    depends_on: build
+    env: *rust-env
+    command: cargo run --example advanced
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
+
+  - key: docs
+    label: ":book: สร้างเอกสาร"
+    depends_on: build
+    env: *rust-env
+    command: cargo doc --no-deps --document-private-items
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100

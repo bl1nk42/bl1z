@@ -1,0 +1,12 @@
+---
+name: cargo tests
+discover: find src tests -type f -name '*.rs' -exec grep -l '#\[test\]' {} + | sort
+run: bash .circleci/run-tests.sh cargo "<< outputs.junit >>" << test.atoms >>
+outputs:
+  junit: test-results/cargo.xml
+---
+name: doc tests
+discover: find src -type f -name '*.rs' -exec grep -l '```' {} + | sort
+run: bash .circleci/run-tests.sh doc "<< outputs.junit >>" << test.atoms >>
+outputs:
+  junit: test-results/doc.xml

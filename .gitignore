@@ -2,6 +2,10 @@
 target/
 Cargo.lock
 
+# CI workspace caches and uploaded reports
+.cargo-home/
+test-results/
+
 # IDE files
 .vscode/
 .idea/
