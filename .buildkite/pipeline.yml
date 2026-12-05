@@ -1,0 +1,24 @@
+# Build and lint only. CircleCI runs the tests.
+# GitHub Actions releases, audits dependencies, and enforces repository policy.
+
+steps:
+  - label: ":rust: Build and lint"
+    command: |
+      export CARGO_HOME="$PWD/.cargo-home"
+      export CARGO_TARGET_DIR="$PWD/target"
+      mkdir -p "$CARGO_HOME"
+      rustup component add rustfmt clippy
+      cargo build --verbose
+      cargo fmt --all -- --check
+      cargo clippy --all-targets --all-features -- -D warnings
+      cargo run --example basic
+      cargo run --example advanced
+      cargo doc --no-deps --document-private-items
+    plugins:
+      - cache#v1.8.1:
+          manifest: Cargo.lock
+          paths:
+            - .cargo-home
+            - target
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
