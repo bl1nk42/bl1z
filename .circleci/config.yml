@@ -24,7 +24,6 @@ jobs:
           command: circleci testsuite run "doc tests"
       - store_test_results:
           path: test-results
-          when: always
 
 workflows:
   test:
