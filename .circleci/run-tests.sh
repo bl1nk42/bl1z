@@ -34,10 +34,10 @@ case "$mode" in
       esac
     done
     if [ "$src_hit" -eq 1 ]; then
-      cargo test --verbose --lib -- --test-threads=8 >>"$log" 2>&1 || status=$?
+      cargo test --lib -- --test-threads=8 >>"$log" 2>&1 || status=$?
     fi
     if [ "${#integ_cmd[@]}" -gt 0 ]; then
-      cargo test --verbose "${integ_cmd[@]}" -- --test-threads=8 >>"$log" 2>&1 || status=$?
+      cargo test "${integ_cmd[@]}" -- --test-threads=8 >>"$log" 2>&1 || status=$?
     fi
     ;;
   doc)

@@ -11,10 +11,15 @@ steps:
     command: cargo build --verbose
     plugins: &rust-plugins
       - cache#v1.8.1:
+          path: .cargo-home
           manifest: Cargo.lock
-          paths:
-            - .cargo-home
-            - target
+          restore: pipeline
+          save: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+          save: pipeline
       - docker#v5.12.0:
           image: cimg/rust:1.100
 
