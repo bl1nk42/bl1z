@@ -1,20 +1,15 @@
-# Build and lint only. CircleCI runs the tests.
-# GitHub Actions releases, audits dependencies, and enforces repository policy.
+# บิลด์และ lint เท่านั้น แต่ละขั้นรันคำสั่งเดียว
+# CircleCI รันเทส ส่วน GitHub Actions ดูแล release, ตรวจ dependency และนโยบายของ repo
+
+env: &rust-env
+  CARGO_HOME: .cargo-home
+  CARGO_TARGET_DIR: target
 
 steps:
-  - label: ":rust: Build and lint"
-    command: |
-      export CARGO_HOME="$PWD/.cargo-home"
-      export CARGO_TARGET_DIR="$PWD/target"
-      mkdir -p "$CARGO_HOME"
-      rustup component add rustfmt clippy
-      cargo build --verbose
-      cargo fmt --all -- --check
-      cargo clippy --all-targets --all-features -- -D warnings
-      cargo run --example basic
-      cargo run --example advanced
-      cargo doc --no-deps --document-private-items
-    plugins:
+  - label: ":rust: บิลด์"
+    env: *rust-env
+    command: cargo build --verbose
+    plugins: &rust-plugins
       - cache#v1.8.1:
           manifest: Cargo.lock
           paths:
@@ -22,3 +17,28 @@ steps:
             - target
       - docker#v5.12.0:
           image: cimg/rust:1.100
+
+  - label: ":rust: ตรวจรูปแบบโค้ด"
+    env: *rust-env
+    command: cargo fmt --all -- --check
+    plugins: *rust-plugins
+
+  - label: ":clippy: ตรวจ lint"
+    env: *rust-env
+    command: cargo clippy --all-targets --all-features -- -D warnings
+    plugins: *rust-plugins
+
+  - label: ":page_facing_up: ตัวอย่าง basic"
+    env: *rust-env
+    command: cargo run --example basic
+    plugins: *rust-plugins
+
+  - label: ":page_facing_up: ตัวอย่าง advanced"
+    env: *rust-env
+    command: cargo run --example advanced
+    plugins: *rust-plugins
+
+  - label: ":book: สร้างเอกสาร"
+    env: *rust-env
+    command: cargo doc --no-deps --document-private-items
+    plugins: *rust-plugins

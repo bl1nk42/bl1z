@@ -1,14 +1,14 @@
-# GitHub policy, dependency audit, and release.
-# Buildkite builds and lints. CircleCI runs the test suites.
+# นโยบายของ GitHub, ตรวจ dependency และ release
+# Buildkite บิลด์และ lint ส่วน CircleCI รันชุดเทส
 name: CI
 
 on:
   push:
-    # Run on all branch pushes; job-level `if` clauses decide behavior
+    # รันทุกครั้งที่ push ส่วนเงื่อนไข if ของแต่ละ job เป็นตัวตัดสิน
   pull_request:
     branches: [ main, develop ]
 
-# Global permissions - Least Privilege
+# สิทธิ์กลาง ใช้เท่าที่จำเป็น
 permissions:
   contents: read
 
@@ -16,7 +16,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # 1. Verify commit message format
+  # 1. ตรวจรูปแบบข้อความ commit
   commit-lint:
     name: Lint Commit Message
     runs-on: ubuntu-latest
@@ -28,7 +28,7 @@ jobs:
 
       - name: Check commit message format
         run: |
-          # Pattern enforcing type(scope): Title (Total length ~50 chars)
+          # รูปแบบ type(scope): ชื่อเรื่อง ความยาวรวมประมาณ 50 ตัวอักษร
           PATTERN="^(feat|fix|ci|docs|style|refactor|test|chore)(\([a-zA-Z0-9._ -]+\))?: .{1,50}$"
           
           if [ "${{ github.event_name }}" == "pull_request" ]; then
@@ -58,7 +58,7 @@ jobs:
             exit 1
           fi
 
-  # Security audit. Tests run on CircleCI; build and lint run on Buildkite.
+  # ตรวจความปลอดภัยของ dependency เทสอยู่ที่ CircleCI ส่วนบิลด์และ lint อยู่ที่ Buildkite
   audit:
     name: Security Audit
     runs-on: ubuntu-latest
@@ -68,12 +68,12 @@ jobs:
       - name: Run audit
         uses: actions-rust-lang/audit@v1
 
-  # 3. Auto Pull Request (Only for feature branches on push)
+  # 3. สร้าง pull request อัตโนมัติ เฉพาะตอน push สาขาฟีเจอร์
   auto-pr:
     name: Create Pull Request
     needs: [commit-lint, audit]
     runs-on: ubuntu-latest
-    # Specific permissions for PR creation
+    # สิทธิ์สำหรับสร้าง pull request
     permissions:
       contents: write
       pull-requests: write
@@ -88,14 +88,14 @@ jobs:
         run: |
           BRANCH_NAME="${GITHUB_REF#refs/heads/}"
           
-          # Check if PR already exists
+          # ตรวจว่ามี pull request ของสาขานี้อยู่แล้วหรือไม่
           existing_pr=$(gh pr list --head "$BRANCH_NAME" --json number --jq '.[0].number')
           if [ -n "$existing_pr" ]; then
             echo "PR already exists (#$existing_pr), skipping creation."
             exit 0
           fi
 
-          # Triage: Link to Phase issues
+          # จับคู่กับ issue ของ Phase
           ISSUES_JSON=$(gh issue list --repo ${{ github.repository }} --state open --json number,title --limit 30)
           PHASE_NUM=$(echo "$BRANCH_NAME" | grep -oE '[0-9]+' | head -n 1)
           
@@ -119,7 +119,7 @@ jobs:
             --head "$BRANCH_NAME" \
             --label "auto-pr"
 
-  # 4. Auto release and notification (Main branch only)
+  # 4. release อัตโนมัติ เฉพาะสาขา main
   release:
     name: Auto Release
     runs-on: ubuntu-latest

@@ -1,7 +1,7 @@
 version: 2.1
 
-# Tests only. Buildkite builds and lints. GitHub Actions releases,
-# audits dependencies, and enforces repository policy.
+# รันเทสเท่านั้น Buildkite บิลด์และ lint
+# GitHub Actions ดูแล release, ตรวจ dependency และนโยบายของ repo
 functions:
   setup-rust: github.com/circleci-functions/setup-rust@v0.1.0
 
@@ -17,10 +17,10 @@ jobs:
           with:
             toolchain: stable
       - run:
-          name: Unit and integration tests
+          name: เทสหน่วยและเทสรวม
           command: circleci testsuite run "cargo tests"
       - run:
-          name: Doc tests
+          name: เทสในเอกสาร
           command: circleci testsuite run "doc tests"
       - store_test_results:
           path: test-results

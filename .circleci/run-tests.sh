@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Run one bl1z test suite and write JUnit XML.
-# Usage: run-tests.sh <cargo|doc> <junit-path> <test-file>...
+# รันชุดเทสของ bl1z หนึ่งชุด แล้วเขียนผลเป็น JUnit XML
+# วิธีใช้: run-tests.sh <cargo|doc> <พาธ junit> <ไฟล์เทส>...
 set -euo pipefail
 
-mode="${1:?suite mode}"
-junit="${2:?junit path}"
+mode="${1:?ต้องระบุโหมดชุดเทส}"
+junit="${2:?ต้องระบุพาธ junit}"
 shift 2
 
 if [ "$#" -eq 0 ]; then
-  echo "no test files were passed" >&2
+  echo "ไม่ได้รับไฟล์เทส" >&2
   exit 1
 fi
 
@@ -44,7 +44,7 @@ case "$mode" in
     cargo test --doc --verbose -- "$@" >>"$log" 2>&1 || status=$?
     ;;
   *)
-    echo "unknown suite mode: $mode" >&2
+    echo "โหมดชุดเทสไม่รู้จัก: $mode" >&2
     exit 1
     ;;
 esac
@@ -123,7 +123,7 @@ for name, outcome, file_attr in cases:
         file=file_attr,
     )
     if outcome == "FAILED":
-        ET.SubElement(case, "failure", message=f"{suite_name} failed")
+        ET.SubElement(case, "failure", message=f"{suite_name} ล้มเหลว")
     elif outcome == "ignored":
         ET.SubElement(case, "skipped")
 Path(junit).write_text(ET.tostring(suite, encoding="unicode"), encoding="utf-8")
