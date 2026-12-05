@@ -34,10 +34,10 @@ case "$mode" in
       esac
     done
     if [ "$src_hit" -eq 1 ]; then
-      cargo test --lib -- --test-threads=8 >>"$log" 2>&1 || status=$?
+      cargo test --features serialization --lib -- --test-threads=8 >>"$log" 2>&1 || status=$?
     fi
     if [ "${#integ_cmd[@]}" -gt 0 ]; then
-      cargo test "${integ_cmd[@]}" -- --test-threads=8 >>"$log" 2>&1 || status=$?
+      cargo test --features serialization "${integ_cmd[@]}" -- --test-threads=8 >>"$log" 2>&1 || status=$?
     fi
     ;;
   doc)
@@ -102,12 +102,11 @@ for line in log.splitlines():
     cases.append((name, outcome, file_attr))
 
 seen = {file_attr for _, _, file_attr in cases if file_attr}
-for atom in atoms:
-    if atom not in seen:
-        outcome = "ok" if status == 0 else "FAILED"
-        cases.append((atom, outcome, atom))
+missing = [atom for atom in atoms if atom not in seen]
+for atom in missing:
+    cases.append((atom, "MISSING", atom))
 
-failures = sum(1 for _, outcome, _ in cases if outcome == "FAILED")
+failures = sum(1 for _, outcome, _ in cases if outcome in {"FAILED", "MISSING"})
 suite = ET.Element(
     "testsuite",
     name=suite_name,
@@ -124,8 +123,12 @@ for name, outcome, file_attr in cases:
     )
     if outcome == "FAILED":
         ET.SubElement(case, "failure", message=f"{suite_name} ล้มเหลว")
+    elif outcome == "MISSING":
+        ET.SubElement(case, "failure", message="ไม่มีผลเทสจากไฟล์นี้")
     elif outcome == "ignored":
         ET.SubElement(case, "skipped")
 Path(junit).write_text(ET.tostring(suite, encoding="unicode"), encoding="utf-8")
+if missing:
+    sys.exit(1)
 PY
 exit "$status"
