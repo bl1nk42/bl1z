@@ -7,6 +7,9 @@ functions:
 
 jobs:
   test:
+    parameters:
+      toolchain:
+        type: string
     docker:
       - image: cimg/base:stable
     environment:
@@ -15,7 +18,8 @@ jobs:
       - checkout
       - setup-rust:
           with:
-            toolchain: stable
+            toolchain: << parameters.toolchain >>
+            cache-key: << parameters.toolchain >>
       - run:
           name: เทสหน่วยและเทสรวม
           command: circleci testsuite run "cargo tests"
@@ -28,4 +32,9 @@ jobs:
 workflows:
   test:
     jobs:
-      - test
+      - test:
+          name: เทสบน stable
+          toolchain: stable
+      - test:
+          name: เทสบน beta
+          toolchain: beta

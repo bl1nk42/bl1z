@@ -6,10 +6,11 @@ env: &rust-env
   CARGO_TARGET_DIR: target
 
 steps:
-  - label: ":rust: บิลด์"
+  - key: build
+    label: ":rust: บิลด์"
     env: *rust-env
     command: cargo build --verbose
-    plugins: &rust-plugins
+    plugins:
       - cache#v1.8.1:
           path: .cargo-home
           manifest: Cargo.lock
@@ -23,28 +24,77 @@ steps:
       - docker#v5.12.0:
           image: cimg/rust:1.100
 
-  - label: ":rust: ตรวจรูปแบบโค้ด"
+  - key: fmt
+    label: ":rust: ตรวจรูปแบบโค้ด"
     command: cargo fmt --all -- --check
     plugins:
       - docker#v5.12.0:
           image: cimg/rust:1.100
 
-  - label: ":clippy: ตรวจ lint"
+  - key: clippy
+    label: ":clippy: ตรวจ lint"
+    depends_on: build
     env: *rust-env
     command: cargo clippy --all-targets --all-features -- -D warnings
-    plugins: *rust-plugins
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
 
-  - label: ":page_facing_up: ตัวอย่าง basic"
+  - key: example-basic
+    label: ":page_facing_up: ตัวอย่าง basic"
+    depends_on: build
     env: *rust-env
     command: cargo run --example basic
-    plugins: *rust-plugins
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
 
-  - label: ":page_facing_up: ตัวอย่าง advanced"
+  - key: example-advanced
+    label: ":page_facing_up: ตัวอย่าง advanced"
+    depends_on: build
     env: *rust-env
     command: cargo run --example advanced
-    plugins: *rust-plugins
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
 
-  - label: ":book: สร้างเอกสาร"
+  - key: docs
+    label: ":book: สร้างเอกสาร"
+    depends_on: build
     env: *rust-env
     command: cargo doc --no-deps --document-private-items
-    plugins: *rust-plugins
+    plugins:
+      - cache#v1.8.1:
+          path: .cargo-home
+          manifest: Cargo.lock
+          restore: pipeline
+      - cache#v1.8.1:
+          path: target
+          manifest: Cargo.lock
+          restore: pipeline
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
