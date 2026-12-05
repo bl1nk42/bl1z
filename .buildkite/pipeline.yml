@@ -24,9 +24,10 @@ steps:
           image: cimg/rust:1.100
 
   - label: ":rust: ตรวจรูปแบบโค้ด"
-    env: *rust-env
     command: cargo fmt --all -- --check
-    plugins: *rust-plugins
+    plugins:
+      - docker#v5.12.0:
+          image: cimg/rust:1.100
 
   - label: ":clippy: ตรวจ lint"
     env: *rust-env
