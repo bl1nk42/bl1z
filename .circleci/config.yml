@@ -7,6 +7,7 @@ functions:
 
 jobs:
   test:
+    parallelism: 2
     parameters:
       toolchain:
         type: string
